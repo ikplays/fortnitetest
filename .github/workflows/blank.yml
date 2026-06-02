@@ -1,0 +1,19 @@
+name: Build iOS dylib
+
+on: [push]
+
+jobs:
+  build:
+    runs-on: macos-latest
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Build iOS dylib
+      run: clang -shared -fPIC -arch arm64 -isysroot $(xcrun --sdk iphoneos --show-sdk-path) -miphoneos-version-min=16.0 -o mcpe_hack.dylib mcpe_hack.cpp
+    
+    - name: Upload dylib
+      uses: actions/upload-artifact@v4
+      with:
+        name: mcpe_hack-dylib
+        path: mcpe_hack.dylib
