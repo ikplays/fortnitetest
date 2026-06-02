@@ -1,0 +1,30 @@
+name: Build iOS dylib
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:  # Allows manual trigger
+
+jobs:
+  build:
+    runs-on: macos-latest  # Uses macOS runner
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Compile dylib for iOS arm64
+      run: |
+        clang++ -shared -dynamiclib \
+          -arch arm64 \
+          -target arm64-apple-ios \
+          -isysroot $(xcrun --sdk iphoneos --show-sdk-path) \
+          -o mcpe_hack.dylib \
+          mcpe_hack.cpp \
+          -framework Foundation \
+          -lpthread
+      
+    - name: Upload dylib as artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: mcpe_hack
+        path: mcpe_hack.dylib
